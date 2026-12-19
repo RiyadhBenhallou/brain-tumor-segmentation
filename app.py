@@ -160,9 +160,24 @@ with st.sidebar:
         "- `samples/`"
     )
 
+LEADERBOARD_DATA = [
+    {"Rank": 1, "Group": "BBA", "Mean Accuracy": 0.996259, "Mean F1-Score": 0.863559},
+    {"Rank": 2, "Group": "Oum Elbaouaki", "Mean Accuracy": 0.995623, "Mean F1-Score": 0.851597},
+    {"Rank": 3, "Group": "Sidi Belabbes", "Mean Accuracy": 0.995403, "Mean F1-Score": 0.843658},
+    {"Rank": 4, "Group": "Eloued", "Mean Accuracy": 0.995100, "Mean F1-Score": 0.835416},
+    {"Rank": 5, "Group": "Saida", "Mean Accuracy": 0.994753, "Mean F1-Score": 0.826697},
+    {"Rank": 6, "Group": "Algiers ENSIA", "Mean Accuracy": 0.994602, "Mean F1-Score": 0.812376},
+    {"Rank": 7, "Group": "Bechar", "Mean Accuracy": 0.994211, "Mean F1-Score": 0.790564},
+    {"Rank": 8, "Group": "Khenchela", "Mean Accuracy": 0.988743, "Mean F1-Score": 0.709527},
+    {"Rank": 9, "Group": "Laghouat ENS", "Mean Accuracy": 0.979399, "Mean F1-Score": 0.280524},
+    {"Rank": 10, "Group": "Taref", "Mean Accuracy": 0.968053, "Mean F1-Score": 0.005407},
+    {"Rank": 11, "Group": "Laghouat Univ", "Mean Accuracy": 0.000000, "Mean F1-Score": 0.000000},
+    {"Rank": 12, "Group": "Souk Ahras", "Mean Accuracy": 0.000000, "Mean F1-Score": 0.000000},
+]
+
 view = st.segmented_control(
     "Section",
-    options=["MRI viewer", "Evaluation metrics"],
+    options=["MRI viewer", "Evaluation metrics", "Leaderboard"],
     default="MRI viewer",
     label_visibility="collapsed",
 )
@@ -286,7 +301,7 @@ if view == "MRI viewer":
         else:
             st.info("Select a sample scan or upload an MRI image to run segmentation.")
 
-else:
+elif view == "Evaluation metrics":
     st.subheader("Evaluation metrics")
 
     if not SCORES_PATH.exists():
@@ -369,4 +384,51 @@ else:
             width="stretch",
             hide_index=True,
             alt="Table of per-image segmentation evaluation scores including IoU, F1, and accuracy",
+        )
+
+else:
+    st.subheader("Final competition leaderboard")
+    lb_df = pd.DataFrame(LEADERBOARD_DATA)
+    bechar = lb_df[lb_df["Group"] == "Bechar"].iloc[0]
+    first_f1 = lb_df["Mean F1-Score"].max()
+
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        with st.container(border=True):
+            st.metric("Team Bechar rank", f"#{int(bechar['Rank'])} / {len(lb_df)}")
+    with c2:
+        with st.container(border=True):
+            st.metric("Mean F1-Score", f"{bechar['Mean F1-Score']:.6f}")
+    with c3:
+        with st.container(border=True):
+            st.metric("Mean Accuracy", f"{bechar['Mean Accuracy']:.6f}")
+    with c4:
+        with st.container(border=True):
+            st.metric("Gap to 1st (F1)", f"{bechar['Mean F1-Score'] - first_f1:.6f}")
+
+    st.divider()
+
+    def highlight_bechar(row: pd.Series) -> list[str]:
+        if row["Group"] == "Bechar":
+            return ["background-color: #DBEAFE; color: #1E3A8A; font-weight: 600"] * len(row)
+        return [""] * len(row)
+
+    left, right = st.columns([1.2, 1], gap="large")
+    with left:
+        st.markdown("**Standings**")
+        st.dataframe(
+            lb_df.style.apply(highlight_bechar, axis=1).format(
+                {"Mean Accuracy": "{:.6f}", "Mean F1-Score": "{:.6f}"}
+            ),
+            width="stretch",
+            hide_index=True,
+            alt="Final competition leaderboard with Team Bechar highlighted in 7th place",
+        )
+    with right:
+        st.markdown("**Mean F1-Score by team**")
+        chart_df = lb_df.set_index("Group")[["Mean F1-Score"]]
+        st.bar_chart(
+            chart_df,
+            width="stretch",
+            alt="Bar chart comparing mean F1-Score across all 12 competition teams",
         )
