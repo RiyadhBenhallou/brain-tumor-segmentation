@@ -1,0 +1,10 @@
+[project]
+name = "brain-tumor-segmentation"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+    "streamlit>=1.68.0",
+]
