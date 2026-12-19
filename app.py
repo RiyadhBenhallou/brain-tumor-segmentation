@@ -10,7 +10,7 @@ import streamlit as st
 import torch
 
 st.set_page_config(
-    page_title="Brain tumor segmentation",
+    page_title="NeuroMask",
     page_icon=":material/radiology:",
     layout="wide",
 )
@@ -140,7 +140,7 @@ def build_image_stats(img: Image.Image) -> dict[str, str]:
     }
 
 
-st.title(":material/radiology: Brain tumor segmentation")
+st.title(":material/radiology: NeuroMask")
 st.caption("CPU-based PyTorch inference (U-Net++ / EfficientNet-B4) for brain MRI segmentation and evaluation.")
 
 with st.sidebar:
